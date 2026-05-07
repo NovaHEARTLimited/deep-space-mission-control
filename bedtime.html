@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Space™ — Astronaut Sleep Protocol</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void:       #03050F;
+    --deep:       #070B1E;
+    --space:      #0D1330;
+    --hull:       #131B3A;
+    --panel:      #1A2548;
+    --steel:      #253060;
+    --mist:       #4A5A8A;
+    --star:       #8A9BC4;
+
+    --amber:      #FFB830;
+    --amber-dim:  #7A5200;
+    --amber-pale: #2A1C00;
+    --amber-glow: rgba(255,184,48,0.12);
+
+    --oxygen:     #00E8A0;
+    --oxy-dim:    #006B4A;
+    --oxy-pale:   #002418;
+    --oxy-glow:   rgba(0,232,160,0.1);
+
+    --pulse:      #4DB8FF;
+    --pulse-dim:  #1A4A6B;
+    --pulse-pale: #001A2E;
+    --pulse-glow: rgba(77,184,255,0.1);
+
+    --alert:      #FF5266;
+    --alert-dim:  #6B1A20;
+    --alert-pale: #1A0006;
+
+    --moon:       #C8D8F8;
+    --white:      #EEF4FF;
+    --cream:      #F8FAFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+  @keyframes orbit {
+    from { transform: rotate(0deg) translateX(14px) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(14px) rotate(-360deg); }
+  }
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(400%); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(0,232,160,0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(0,232,160,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,232,160,0); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--void);
+    color: var(--white);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 15% 20%, rgba(77,184,255,0.06) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(0,232,160,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(255,184,48,0.03) 0%, transparent 70%);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 8%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 30%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 5%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 22%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 12%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 40%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 18% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 32% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 48% 75%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 63% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 90%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 90% 72%, rgba(200,216,248,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 3% 90%, rgba(255,255,255,0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  .nav {
+    background: rgba(7,11,30,0.97);
+    border-bottom: 1px solid rgba(77,184,255,0.2);
+    padding: 11px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.6);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--amber);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .nav-btn {
+    background: rgba(77,184,255,0.06);
+    border: 1px solid rgba(77,184,255,0.2);
+    color: rgba(77,184,255,0.65);
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: rgba(77,184,255,0.12); color: var(--pulse); border-color: rgba(77,184,255,0.4); }
+  .nav-btn.active { background: rgba(77,184,255,0.15); color: var(--pulse); border-color: var(--pulse); }
+  .print-btn {
+    margin-left: auto;
+    background: var(--amber);
+    border: none;
+    color: var(--void);
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  /* STATUS TICKER */
+  .status-bar {
+    background: rgba(0,232,160,0.06);
+    border-bottom: 1px solid rgba(0,232,160,0.15);
+    padding: 6px 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    color: var(--oxy-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+  }
+  .sb-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .sb-dot { width: 6px; height: 6px; border-radius: 50%; animation: blink 2s infinite; }
+  .sb-dot.green { background: var(--oxygen); animation-delay: 0s; }
+  .sb-dot.amber { background: var(--amber); animation-delay: 0.7s; }
+  .sb-dot.blue { background: var(--pulse); animation-delay: 1.4s; }
+
+  /* PAGE */
+  .page-wrap { display: none; max-width: 960px; margin: 0 auto; padding: 30px 20px 70px; position: relative; z-index: 1; }
+  .page-wrap.active { display: block; }
+
+  /* SHEET */
+  .sheet {
+    background: var(--deep);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(77,184,255,0.15);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 20px 60px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.04);
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .sheet::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--pulse), transparent);
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  .sheet-header { padding: 26px 36px 20px; position: relative; overflow: hidden; }
+  .sheet-header::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 200px;
+    background: linear-gradient(90deg, transparent, rgba(77,184,255,0.04));
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .header-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 2px;
+  }
+  .header-sub {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+    opacity: 0.45;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .header-icon {
+    position: absolute;
+    right: 32px;
+    top: 50%; transform: translateY(-50%);
+    font-size: 72px;
+    opacity: 0.5;
+  }
+  .sheet-body { padding: 26px 36px; background: var(--deep); }
+
+  /* FIELDS */
+  .fl {
+    font-family: 'Orbitron', monospace;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--mist);
+    margin-bottom: 4px;
+  }
+  .fv { border-bottom: 1px solid var(--steel); height: 28px; }
+
+  /* MISSION STEPS */
+  .mission-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 6px;
+    border: 1px solid;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .mission-step::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+  .mission-step.complete { opacity: 0.5; }
+  .mission-step.complete .ms-name { text-decoration: line-through; }
+  .ms-code {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.3;
+    min-width: 36px;
+    letter-spacing: 1px;
+  }
+  .ms-icon { font-size: 26px; }
+  .ms-body { flex: 1; }
+  .ms-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .ms-sub {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.45;
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+  }
+  .ms-time {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    opacity: 0.5;
+    white-space: nowrap;
+  }
+  .ms-check {
+    width: 26px; height: 26px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    opacity: 0.5;
+    transition: all 0.2s;
+    font-family: 'Orbitron', monospace;
+  }
+  .mission-step.complete .ms-check { background: currentColor; opacity: 1; color: var(--void); }
+
+  /* SYSTEM MONITOR */
+  .sys-monitor {
+    border: 1px solid var(--steel);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--void);
+  }
+  .sysmon-head {
+    background: var(--space);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--steel);
+  }
+  .sysmon-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--pulse);
+  }
+  .sysmon-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer;
+  }
+  .sysmon-row:last-child { border-bottom: none; }
+  .sys-icon { font-size: 16px; }
+  .sys-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex: 1;
+    color: var(--star);
+  }
+  .sys-status {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  /* STAR TOKEN GRID */
+  .star-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; }
+  .star-token {
+    border: 1px dashed var(--steel);
+    border-radius: 6px;
+    aspect-ratio: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--void);
+  }
+  .star-token:hover { border-color: var(--amber); }
+  .star-token.lit { border-color: var(--amber); border-style: solid; background: rgba(255,184,48,0.08); }
+  .st-icon { font-size: 20px; }
+  .st-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-align: center;
+    line-height: 1.3;
+    color: var(--mist);
+    text-transform: uppercase;
+  }
+
+  /* CONSTELLATION MAP */
+  .const-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .const-node {
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .const-node.dark { opacity: 0.25; filter: grayscale(1); border-style: dashed; }
+  .const-node.lit { box-shadow: 0 0 16px rgba(77,184,255,0.2); }
+  .cn-icon { font-size: 30px; margin-bottom: 8px; display: block; }
+  .cn-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .cn-pts {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    margin-top: 4px;
+    opacity: 0.55;
+    letter-spacing: 1px;
+  }
+
+  /* RANK ROWS */
+  .rank-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px;
+    border-radius: 6px;
+    border: 1px solid;
+    margin-bottom: 4px;
+  }
+  .rk-icon { font-size: 32px; }
+  .rk-level {
+    font-family: 'Orbitron', monospace;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.4;
+    margin-bottom: 3px;
+  }
+  .rk-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .rk-desc {
+    font-family: 'Exo 2', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.55;
+    margin-top: 3px;
+  }
+  .rk-req {
+    margin-left: auto;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: right;
+    opacity: 0.55;
+    letter-spacing: 1px;
+    line-height: 1.5;
+  }
+  .rank-conn { height: 14px; margin-left: 44px; border-left: 1px dashed var(--steel); }
+
+  /* SCRIPT ROWS */
+  .scr-row { display: grid; grid-template-columns: 1fr 28px 1fr; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .scr-box { border-radius: 6px; padding: 14px 16px; border: 1px solid; }
+  .scr-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 8px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .scr-text { font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 600; line-height: 1.55; font-style: italic; }
+  .scr-arrow { text-align: center; font-size: 16px; opacity: 0.4; }
+
+  /* CERT */
+  .cert {
+    border: 2px solid var(--amber);
+    border-radius: 8px;
+    padding: 40px 48px;
+    text-align: center;
+    background: radial-gradient(ellipse at center, rgba(255,184,48,0.05) 0%, transparent 65%);
+    position: relative;
+    margin-bottom: 24px;
+  }
+  .cert-corner { position: absolute; font-size: 20px; opacity: 0.2; font-family: 'Orbitron',monospace; color: var(--amber); letter-spacing: 1px; }
+  .cert-badge-icon { font-size: 56px; margin-bottom: 12px; display: block; }
+  .cert-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--oxygen); margin-bottom: 8px;
+  }
+  .cert-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px; font-weight: 900;
+    letter-spacing: 4px; color: var(--amber);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .cert-sub { font-size: 13px; color: var(--star); margin-bottom: 18px; font-weight: 600; }
+  .cert-name-line { border-bottom: 1px solid rgba(255,184,48,0.35); width: 300px; margin: 0 auto 6px; height: 40px; }
+  .cert-name-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 8px; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--mist); margin-bottom: 18px;
+  }
+  .cert-footer { display: flex; justify-content: space-around; margin-top: 20px; }
+  .cert-sig-line { border-bottom: 1px solid rgba(255,255,255,0.1); width: 120px; margin-bottom: 6px; height: 28px; }
+  .cert-sig-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 8px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--mist);
+  }
+
+  /* WEEKLY */
+  .wk-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+  .wk-col { border: 1px solid var(--steel); border-radius: 6px; overflow: hidden; }
+  .wk-head {
+    background: var(--hull);
+    color: var(--pulse);
+    text-align: center;
+    padding: 10px 4px;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .wk-body { padding: 10px 8px; }
+  .wk-slot { border-bottom: 1px solid var(--space); height: 26px; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .wk-cb { width: 10px; height: 10px; border: 1px solid var(--steel); border-radius: 2px; flex-shrink: 0; }
+  .wk-sub {
+    font-family: 'Orbitron', monospace;
+    font-size: 7px; color: var(--mist);
+    font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .wk-stars { padding: 7px; text-align: center; border-top: 1px solid var(--steel); background: var(--space); font-family: 'Orbitron', monospace; font-size: 9px; color: var(--amber); letter-spacing: 2px; }
+
+  /* NOTE */
+  .note {
+    background: rgba(77,184,255,0.05);
+    border: 1px solid rgba(77,184,255,0.2);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .note-text { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.65); line-height: 1.7; }
+
+  /* BONUS */
+  .bonus-banner {
+    background: rgba(255,184,48,0.06);
+    border: 1px solid rgba(255,184,48,0.25);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    display: flex; gap: 14px; align-items: center;
+  }
+
+  /* SLEEP STAGES */
+  .stage-bar {
+    display: flex; gap: 0;
+    border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--steel);
+    margin-bottom: 10px;
+  }
+  .stage-seg {
+    flex: 1; padding: 10px 6px; text-align: center;
+    border-right: 1px solid var(--steel);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .stage-seg:last-child { border-right: none; }
+  .stage-seg.active { flex: 2; }
+  .ss-icon { font-size: 16px; display: block; margin-bottom: 3px; }
+  .ss-label { font-family: 'Orbitron', monospace; font-size: 7px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--star); }
+
+  /* RECHARGE CARDS */
+  .rch-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .rch-card { border-radius: 6px; padding: 18px 14px; border: 1px solid; text-align: center; }
+  .rc-icon { font-size: 34px; display: block; margin-bottom: 8px; }
+  .rc-title { font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px; }
+  .rc-desc { font-size: 11px; font-weight: 600; opacity: 0.6; line-height: 1.6; }
+
+  /* DEBRIEF CARD */
+  .debrief-q {
+    background: var(--space);
+    border: 1px solid var(--steel);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  .dq-label { font-family: 'Orbitron', monospace; font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--pulse); margin-bottom: 6px; }
+  .dq-line { border-bottom: 1px dashed var(--steel); height: 26px; }
+
+  @media print {
+    body { background: #03050F !important; }
+    .nav, .status-bar { display: none; }
+    .page-wrap { display: block !important; padding: 0; max-width: 100%; }
+    .sheet { box-shadow: none; border-radius: 0; page-break-after: always; margin-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="sb-item"><div class="sb-dot green"></div><span>Life Support: Nominal</span></div>
+  <div class="sb-item"><div class="sb-dot amber"></div><span>Sleep Protocol: Ready</span></div>
+  <div class="sb-item"><div class="sb-dot blue"></div><span>Recharge Sequence: Standby</span></div>
+  <div class="sb-item" style="margin-left:auto;color:rgba(255,255,255,0.2);">DEEP SPACE™ — ASTRONAUT SLEEP PROTOCOL v1.0</div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div>🚀</div>
+  <div class="nav-logo">Deep Space™</div>
+  <button class="nav-btn active" onclick="showPage('hq')">Mission HQ</button>
+  <button class="nav-btn" onclick="showPage('id')">Crew Pass</button>
+  <button class="nav-btn" onclick="showPage('protocol')">Sleep Protocol</button>
+  <button class="nav-btn" onclick="showPage('stars')">Star Log</button>
+  <button class="nav-btn" onclick="showPage('recharge')">Recharge Bay</button>
+  <button class="nav-btn" onclick="showPage('constellation')">Constellation</button>
+  <button class="nav-btn" onclick="showPage('ranks')">Crew Ranks</button>
+  <button class="nav-btn" onclick="showPage('comms')">Comms Guide</button>
+  <button class="nav-btn" onclick="showPage('weekly')">Mission Log</button>
+  <button class="nav-btn" onclick="showPage('cert')">Mission Patches</button>
+  <button class="nav-btn" onclick="showPage('brief')">Flight Brief</button>
+  <button class="print-btn" onclick="window.print()">🖨 PRINT</button>
+</div>
+
+
+<!-- ======================== -->
+<!-- MISSION HQ               -->
+<!-- ======================== -->
+<div class="page-wrap active" id="page-hq">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--space));">
+    <div class="header-tag" style="color:var(--oxygen);">🛸 INITIATING SLEEP PROTOCOL — T-MINUS 60 MINUTES</div>
+    <div class="header-title" style="color:var(--white);">DEEP SPACE™<br><span style="color:var(--amber);">Mission Control</span></div>
+    <div class="header-sub">Astronaut Sleep HQ — Power Down Sequence Begins Now</div>
+    <div class="header-icon">🌌</div>
+  </div>
+  <div class="sheet-body">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:22px;">
+      <div><div class="fl">Astronaut Name</div><div class="fv"></div></div>
+      <div><div class="fl">Mission Date</div><div class="fv"></div></div>
+      <div><div class="fl">Crew Rank</div><div class="fv"></div></div>
+      <div><div class="fl">Lights Out Time</div><div class="fv"></div></div>
+    </div>
+
+    <div class="bonus-banner">
+      <span style="font-size:30px;">⭐</span>
+      <div>
+        <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--amber);text-transform:uppercase;">Arrival Bonus — 2 Free Stars Credited!</div>
+        <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);margin-top:4px;letter-spacing:0.5px;">You showed up at Mission Control — 2 stars already logged in the system. You're already in orbit! ✨</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;">
+
+      <!-- SHUTDOWN SEQUENCE -->
+      <div>
+        <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--amber);text-transform:uppercase;margin-bottom:14px;">⚡ Shutdown Sequence</div>
+
+        <div class="mission-step" style="background:rgba(0,232,160,0.05);border-color:rgba(0,232,160,0.25);color:var(--oxygen);" onclick="toggleStep(this)">
+          <div class="ms-code">S-01</div><div class="ms-icon">🪥</div>
+          <div class="ms-body"><div class="ms-name">Life Support Check</div><div class="ms-sub">Brush teeth — seal the airlock</div></div>
+          <div class="ms-time">5 MIN</div><div class="ms-check"></div>
+        </div>
+
+        <div class="mission-step" style="background:rgba(77,184,255,0.05);border-color:rgba(77,184,255,0.2);color:var(--pulse);" onclick="toggleStep(this)">
+          <div class="ms-code">S-02</div><div class="ms-icon">🧴</div>
+          <div class="ms-body"><div class="ms-name">Suit Decontamination</div><div class="ms-sub">Wash face and hands — debrief hygiene</div></div>
+          <div class="ms-time">5 MIN</div><div class="ms-check"></div>
+        </div>
+
+        <div class="mission-step" style="background:rgba(255,184,48,0.05);border-color:rgba(255,184,48,0.2);color:var(--amber);" onclick="toggleStep(this)">
+          <div class="ms-code">S-03</div><div class="ms-icon">🛸</div>
+          <div class="ms-body"><div class="ms-name">Capsule Prep</div><div class="ms-sub">Put on sleep suit — dock your pyjamas</div></div>
+          <div class="ms-time">5 MIN</div><div class="ms-check"></div>
+        </div>
+
+        <div class="mission-step" style="background:rgba(139,100,200,0.08);border-color:rgba(139,100,200,0.25);color:#B39DDB;" onclick="toggleStep(this)">
+          <div class="ms-code">S-04</div><div class="ms-icon">📡</div>
+          <div class="ms-body"><div class="ms-name">Comms Shutdown</div><div class="ms-sub">All screens off — no transmissions</div></div>
+          <div class="ms-time">T-30 MIN</div><div class="ms-check"></div>
+        </div>
+
+        <div class="mission-step" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);color:var(--oxygen);" onclick="toggleStep(this)">
+          <div class="ms-code">S-05</div><div class="ms-icon">🌙</div>
+          <div class="ms-body"><div class="ms-name">Sleep Pod Entry</div><div class="ms-sub">Into bed — capsule sealed and ready</div></div>
+          <div class="ms-time">DOCK</div><div class="ms-check"></div>
+        </div>
+
+        <div class="mission-step" style="background:rgba(77,184,255,0.04);border-color:rgba(77,184,255,0.15);color:var(--pulse);" onclick="toggleStep(this)">
+          <div class="ms-code">S-06</div><div class="ms-icon">📖</div>
+          <div class="ms-body"><div class="ms-name">Mission Debrief</div><div class="ms-sub">Read or quiet time — 15 min signal decay</div></div>
+          <div class="ms-time">15 MIN</div><div class="ms-check"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COL -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+
+        <!-- SYSTEM MONITOR -->
+        <div class="sys-monitor">
+          <div class="sysmon-head">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--oxygen);animation:blink 2s infinite;display:inline-block;"></span>
+            <div class="sysmon-title">System Status Monitor</div>
+          </div>
+          <div class="sysmon-row" onclick="cycleSys(this)">
+            <span class="sys-icon">🪥</span>
+            <span class="sys-name">Life Support</span>
+            <span class="sys-status" style="color:var(--mist);">◉ STANDBY</span>
+          </div>
+          <div class="sysmon-row" onclick="cycleSys(this)">
+            <span class="sys-icon">🧴</span>
+            <span class="sys-name">Decontamination</span>
+            <span class="sys-status" style="color:var(--mist);">◉ STANDBY</span>
+          </div>
+          <div class="sysmon-row" onclick="cycleSys(this)">
+            <span class="sys-icon">🛸</span>
+            <span class="sys-name">Capsule Prep</span>
+            <span class="sys-status" style="color:var(--mist);">◉ STANDBY</span>
+          </div>
+          <div class="sysmon-row" onclick="cycleSys(this)">
+            <span class="sys-icon">📡</span>
+            <span class="sys-name">Comms Blackout</span>
+            <span class="sys-status" style="color:var(--mist);">◉ STANDBY</span>
+          </div>
+          <div class="sysmon-row" onclick="cycleSys(this)">
+            <span class="sys-icon">🌙</span>
+            <span class="sys-name">Sleep Pod</span>
+            <span class="sys-status" style="color:var(--mist);">◉ STANDBY</span>
+          </div>
+        </div>
+
+        <!-- POWER METER -->
+        <div style="background:var(--space);border:1px solid var(--steel);border-radius:6px;padding:14px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--amber);text-transform:uppercase;">⚡ Recharge Level</div>
+            <div style="font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--mist);" id="powerLabel">0% / 100%</div>
+          </div>
+          <div style="background:var(--void);border-radius:4px;height:12px;overflow:hidden;border:1px solid var(--steel);">
+            <div id="powerBar" style="height:100%;border-radius:4px;width:0%;transition:width 0.4s;background:linear-gradient(90deg,var(--oxygen),var(--pulse),var(--amber));"></div>
+          </div>
+          <div style="margin-top:8px;font-family:'Orbitron',monospace;font-size:8px;color:var(--mist);letter-spacing:1.5px;text-transform:uppercase;">Complete shutdown sequence → 100% RECHARGE</div>
+        </div>
+
+        <!-- DAILY DEBRIEF -->
+        <div style="background:var(--space);border:1px solid var(--steel);border-radius:6px;padding:14px 16px;">
+          <div style="font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:2px;color:var(--pulse);text-transform:uppercase;margin-bottom:12px;">📋 Pre-Sleep Debrief</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-family:'Orbitron',monospace;font-size:8px;font-weight:600;color:var(--mist);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">Best moment today</div>
+            <div style="border-bottom:1px dashed var(--steel);height:22px;"></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="font-family:'Orbitron',monospace;font-size:8px;font-weight:600;color:var(--mist);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">One thing I learned</div>
+            <div style="border-bottom:1px dashed var(--steel);height:22px;"></div>
+          </div>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:8px;font-weight:600;color:var(--mist);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">Tomorrow I'm excited for</div>
+            <div style="border-bottom:1px dashed var(--steel);height:22px;"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:22px;font-family:'Orbitron',monospace;font-size:9px;font-weight:600;color:var(--mist);letter-spacing:2.5px;text-transform:uppercase;">
+      Deep Space™ · Astronaut Sleep Protocol · <span style="color:var(--oxygen);">⭐ Every shutdown sequence grows a new star</span>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- CREW PASS / ID CARD      -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-id">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--hull));">
+    <div class="header-tag" style="color:var(--oxygen);">✂️ PRINT — LAMINATE — DISPLAY</div>
+    <div class="header-title" style="color:var(--white);">CREW PASS<br><span style="color:var(--amber);">& Mission Clearance</span></div>
+    <div class="header-sub">Official Deep Space Astronaut Credentials</div>
+    <div class="header-icon">🛸</div>
+  </div>
+  <div class="sheet-body">
+    <div style="text-align:center;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;color:var(--mist);letter-spacing:3px;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px;justify-content:center;">
+      <div style="flex:1;border-top:1px dashed var(--steel);"></div>✂ CUT<div style="flex:1;border-top:1px dashed var(--steel);"></div>
+    </div>
+
+    <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">
+
+      <!-- ID Card -->
+      <div style="width:265px;background:linear-gradient(155deg,var(--hull),var(--void));border-radius:10px;padding:22px 20px;border:1px solid rgba(77,184,255,0.25);position:relative;overflow:hidden;box-shadow:0 0 30px rgba(77,184,255,0.08);">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pulse),var(--oxygen),var(--amber));opacity:0.6;"></div>
+        <div style="font-family:'Orbitron',monospace;font-size:9px;font-weight:700;letter-spacing:3px;color:var(--pulse);text-align:center;margin-bottom:14px;text-transform:uppercase;">DEEP SPACE™ · CREW PASS</div>
+        <div style="width:70px;height:70px;border-radius:50%;border:1.5px solid rgba(77,184,255,0.25);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px;background:var(--space);">🧑‍🚀</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:var(--amber);opacity:0.7;text-transform:uppercase;margin-bottom:2px;">Astronaut Name</div><div style="border-bottom:1px solid rgba(255,255,255,0.1);height:22px;"></div></div>
+          <div><div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:var(--amber);opacity:0.7;text-transform:uppercase;margin-bottom:2px;">Speciality</div><div style="border-bottom:1px solid rgba(255,255,255,0.1);height:22px;"></div></div>
+          <div><div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:var(--amber);opacity:0.7;text-transform:uppercase;margin-bottom:2px;">Home Base</div><div style="border-bottom:1px solid rgba(255,255,255,0.1);height:22px;"></div></div>
+          <div><div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:var(--amber);opacity:0.7;text-transform:uppercase;margin-bottom:2px;">Crew ID</div><div style="border-bottom:1px solid rgba(255,255,255,0.1);height:22px;"></div></div>
+        </div>
+        <div style="margin-top:14px;background:var(--amber);border-radius:5px;padding:9px 12px;">
+          <div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:var(--void);opacity:0.6;text-transform:uppercase;">Clearance Level</div>
+          <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:900;color:var(--void);letter-spacing:2px;text-transform:uppercase;">⭐ Cadet Astronaut</div>
+        </div>
+      </div>
+
+      <!-- Mission Logbook -->
+      <div style="width:195px;background:var(--hull);border-radius:10px;border:1px solid rgba(255,184,48,0.25);overflow:hidden;">
+        <div style="background:var(--amber);padding:16px;text-align:center;">
+          <div style="font-size:26px;margin-bottom:4px;">🛸</div>
+          <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:900;letter-spacing:2px;color:var(--void);text-transform:uppercase;">Mission Log</div>
+          <div style="font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:2px;color:var(--void);opacity:0.55;text-transform:uppercase;">Deep Space™</div>
+        </div>
+        <div style="padding:16px;">
+          <div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:5px;">Astronaut Name</div>
+          <div style="border-bottom:1px solid rgba(255,255,255,0.1);height:20px;margin-bottom:12px;"></div>
+          <div style="font-family:'Orbitron',monospace;font-size:7px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,0.3);text-transform:uppercase;margin-bottom:8px;">Missions Complete</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <div style="font-size:10px;font-weight:600;padding:5px;background:rgba(255,255,255,0.06);border-radius:4px;display:flex;align-items:center;gap:3px;font-family:'Exo 2',sans-serif;"><span>🪥</span>Life Sup.</div>
+            <div style="font-size:10px;font-weight:600;padding:5px;background:rgba(255,255,255,0.06);border-radius:4px;display:flex;align-items:center;gap:3px;font-family:'Exo 2',sans-serif;"><span>🧴</span>Decon.</div>
+            <div style="font-size:10px;font-weight:600;padding:5px;background:rgba(255,255,255,0.06);border-radius:4px;display:flex;align-items:center;gap:3px;font-family:'Exo 2',sans-serif;"><span>🛸</span>Capsule</div>
+            <div style="font-size:10px;font-weight:600;padding:5px;background:rgba(255,255,255,0.06);border-radius:4px;display:flex;align-items:center;gap:3px;font-family:'Exo 2',sans-serif;"><span>📡</span>Comms</div>
+            <div style="font-size:10px;font-weight:600;padding:5px;background:rgba(255,255,255,0.06);border-radius:4px;display:flex;align-items:center;gap:3px;font-family:'Exo 2',sans-serif;"><span>🌙</span>Sleep Pod</div>
+            <div style="font-size:10px;font-weight:600;padding:5px;background:rgba(255,184,48,0.15);border-radius:4px;display:flex;align-items:center;gap:3px;color:var(--amber);font-family:'Exo 2',sans-serif;"><span>🏆</span>ORBIT!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speciality picker -->
+      <div style="background:rgba(255,255,255,0.02);border:1px dashed var(--steel);border-radius:8px;padding:18px;min-width:200px;">
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--amber);text-transform:uppercase;margin-bottom:14px;">🚀 Choose Speciality</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px solid var(--steel);cursor:pointer;">
+            <span style="font-size:18px;">🔭</span><span style="font-family:'Orbitron',monospace;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Star Gazer</span>
+            <div style="margin-left:auto;width:14px;height:14px;border:1.5px solid var(--mist);border-radius:50%;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px solid var(--steel);cursor:pointer;">
+            <span style="font-size:18px;">🛸</span><span style="font-family:'Orbitron',monospace;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Pilot</span>
+            <div style="margin-left:auto;width:14px;height:14px;border:1.5px solid var(--mist);border-radius:50%;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px solid var(--steel);cursor:pointer;">
+            <span style="font-size:18px;">🔬</span><span style="font-family:'Orbitron',monospace;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Scientist</span>
+            <div style="margin-left:auto;width:14px;height:14px;border:1.5px solid var(--mist);border-radius:50%;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px solid var(--steel);cursor:pointer;">
+            <span style="font-size:18px;">🛠️</span><span style="font-family:'Orbitron',monospace;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;">Engineer</span>
+            <div style="margin-left:auto;width:14px;height:14px;border:1.5px solid var(--mist);border-radius:50%;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px solid var(--steel);">
+            <span style="font-size:18px;">✏️</span><span style="font-family:'Orbitron',monospace;font-weight:700;font-size:10px;text-transform:uppercase;">My own: _______</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- SLEEP PROTOCOL CARDS     -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-protocol">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--panel));">
+    <div class="header-tag" style="color:var(--pulse);">⚡ Full Shutdown Sequence</div>
+    <div class="header-title" style="color:var(--white);">SLEEP<br><span style="color:var(--amber);">Protocol Cards</span></div>
+    <div class="header-sub">Step-by-step mission cards — one at a time, astronaut</div>
+    <div class="header-icon">🌙</div>
+  </div>
+  <div class="sheet-body">
+    <div class="note"><span style="font-size:24px;">🧑‍🚀</span><div class="note-text">Mission Control tip: Specific action words make each step easy to START. Don't write "get ready for bed" — write "WALK to bathroom, PICK UP toothbrush, SQUEEZE toothpaste." Exact sequence = zero guesswork for an astronaut brain.</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+
+      <div style="background:rgba(0,232,160,0.04);border:1px solid rgba(0,232,160,0.2);border-radius:8px;padding:18px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="font-size:28px;">🪥</span>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--oxygen);text-transform:uppercase;">Life Support Check</div>
+            <div style="font-family:'Orbitron',monospace;font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--mist);text-transform:uppercase;">+1 ⭐ per sub-task</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(0,232,160,0.12);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(0,232,160,0.35);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">BRUSH teeth — top and bottom</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(0,232,160,0.12);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(0,232,160,0.35);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">RINSE — 30-second countdown</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px dashed rgba(0,232,160,0.1);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px dashed rgba(0,232,160,0.2);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;border-bottom:1px dashed rgba(0,232,160,0.12);height:14px;"></div>
+          <span style="font-size:11px;opacity:0.1;">⭐</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(77,184,255,0.04);border:1px solid rgba(77,184,255,0.18);border-radius:8px;padding:18px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="font-size:28px;">🧴</span>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--pulse);text-transform:uppercase;">Suit Decontamination</div>
+            <div style="font-family:'Orbitron',monospace;font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--mist);text-transform:uppercase;">+1 ⭐ per sub-task</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(77,184,255,0.12);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(77,184,255,0.35);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">WASH face with warm water</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(77,184,255,0.12);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(77,184,255,0.35);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">DRY off — debrief complete</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px dashed rgba(77,184,255,0.1);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px dashed rgba(77,184,255,0.2);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;border-bottom:1px dashed rgba(77,184,255,0.12);height:14px;"></div>
+          <span style="font-size:11px;opacity:0.1;">⭐</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,184,48,0.05);border:1px solid rgba(255,184,48,0.2);border-radius:8px;padding:18px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="font-size:28px;">🛸</span>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase;">Capsule Prep</div>
+            <div style="font-family:'Orbitron',monospace;font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--mist);text-transform:uppercase;">+1 ⭐ per sub-task</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,184,48,0.12);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(255,184,48,0.35);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">PUT ON sleep suit / pyjamas</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,184,48,0.12);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(255,184,48,0.35);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">LAY OUT clothes for tomorrow</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,184,48,0.1);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px dashed rgba(255,184,48,0.2);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;border-bottom:1px dashed rgba(255,184,48,0.12);height:14px;"></div>
+          <span style="font-size:11px;opacity:0.1;">⭐</span>
+        </div>
+      </div>
+
+      <div style="background:rgba(139,100,200,0.06);border:1px solid rgba(139,100,200,0.2);border-radius:8px;padding:18px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="font-size:28px;">📡</span>
+          <div>
+            <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:1.5px;color:#B39DDB;text-transform:uppercase;">Comms Shutdown</div>
+            <div style="font-family:'Orbitron',monospace;font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--mist);text-transform:uppercase;">+1 ⭐ per device off</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(139,100,200,0.15);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(139,100,200,0.4);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">POWER DOWN tablet / screen</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.04);border:1px solid rgba(139,100,200,0.15);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px solid rgba(139,100,200,0.4);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">SET device down far from pod</div>
+          <span style="font-size:11px;opacity:0.25;">⭐</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,0.03);border:1px dashed rgba(139,100,200,0.1);margin-bottom:8px;">
+          <div style="width:16px;height:16px;border:1.5px dashed rgba(139,100,200,0.2);border-radius:3px;flex-shrink:0;"></div>
+          <div style="flex:1;border-bottom:1px dashed rgba(139,100,200,0.12);height:14px;"></div>
+          <span style="font-size:11px;opacity:0.1;">⭐</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Custom mission -->
+    <div style="margin-top:16px;border:1px dashed var(--steel);border-radius:8px;padding:18px;">
+      <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--mist);text-transform:uppercase;margin-bottom:14px;">🛰️ My Custom Mission Step</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div><div class="fl">Mission Name</div><div class="fv"></div></div>
+        <div><div class="fl">Star Rule</div><div class="fv"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;gap:10px;align-items:center;"><div style="width:16px;height:16px;border:1.5px dashed var(--steel);border-radius:3px;flex-shrink:0;"></div><div style="flex:1;border-bottom:1px dashed var(--steel);height:18px;"></div><span style="font-size:11px;opacity:0.15;">⭐</span></div>
+        <div style="display:flex;gap:10px;align-items:center;"><div style="width:16px;height:16px;border:1.5px dashed var(--steel);border-radius:3px;flex-shrink:0;"></div><div style="flex:1;border-bottom:1px dashed var(--steel);height:18px;"></div><span style="font-size:11px;opacity:0.15;">⭐</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- STAR LOG                 -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-stars">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--deep));">
+    <div class="header-tag" style="color:var(--amber);">⭐ Dopamine Orbit System</div>
+    <div class="header-title" style="color:var(--white);">STAR LOG<br><span style="color:var(--amber);">Token Collection</span></div>
+    <div class="header-sub">Every 3 mission steps = 1 star logged. Collect stars to grow your constellation!</div>
+    <div class="header-icon">🌠</div>
+  </div>
+  <div class="sheet-body">
+    <div class="note"><span style="font-size:24px;">🧠</span><div class="note-text">Each star logged is a micro-win that releases dopamine. Instead of one looming bedtime routine, the astronaut earns one star at a time — building the momentum that makes sleep feel like a mission accomplished, not a battle lost.</div></div>
+    <div class="star-grid" id="starGrid"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;">
+      <div style="background:rgba(0,232,160,0.05);border:1px solid rgba(0,232,160,0.2);border-radius:6px;padding:12px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:4px;">⭐⭐⭐</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--oxygen);text-transform:uppercase;">3 Stars</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:3px;">= New constellation lit!</div>
+      </div>
+      <div style="background:rgba(77,184,255,0.05);border:1px solid rgba(77,184,255,0.2);border-radius:6px;padding:12px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:4px;">⭐×6</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--pulse);text-transform:uppercase;">6 Stars</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:3px;">= Half the galaxy mapped!</div>
+      </div>
+      <div style="background:rgba(255,184,48,0.05);border:1px solid rgba(255,184,48,0.2);border-radius:6px;padding:12px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:4px;">⭐×12</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase;">12 Stars</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:3px;">= Halfway to orbit!</div>
+      </div>
+      <div style="background:rgba(139,100,200,0.07);border:1px solid rgba(139,100,200,0.25);border-radius:6px;padding:12px;text-align:center;">
+        <div style="font-size:18px;margin-bottom:4px;">⭐×21</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:#B39DDB;text-transform:uppercase;">21 Stars</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:3px;">= ORBIT ACHIEVED! 🛸</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- RECHARGE BAY (Breaks)   -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-recharge">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,#010309,var(--panel));">
+    <div class="header-tag" style="color:var(--oxygen);">🧘 Pre-Sleep Recharge Protocols</div>
+    <div class="header-title" style="color:var(--white);">RECHARGE<br><span style="color:var(--oxygen);">Bay Protocols</span></div>
+    <div class="header-sub">When the shutdown gets hard — enter the recharge bay. 3 minutes, then back to sequence.</div>
+    <div class="header-icon">⚡</div>
+  </div>
+  <div class="sheet-body">
+    <div class="note"><span style="font-size:24px;">🧠</span><div class="note-text">Recharge protocols are not stalling bedtime — they are PART of the mission. Real astronauts use breathwork and decompression between EVAs. 3 minutes in the bay, then back to the shutdown sequence.</div></div>
+    <div class="rch-grid">
+      <div class="rch-card" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);">
+        <span class="rc-icon">🌬️</span>
+        <div class="rc-title" style="color:var(--oxygen);">Oxygen Breath</div>
+        <div class="rc-desc">Breathe in slowly for 4 counts. Hold for 7 counts. Breathe out for 8 counts. Repeat 3 cycles. Your brain enters orbit.</div>
+      </div>
+      <div class="rch-card" style="background:rgba(77,184,255,0.04);border-color:rgba(77,184,255,0.2);">
+        <span class="rc-icon">🌌</span>
+        <div class="rc-title" style="color:var(--pulse);">Galaxy Scan</div>
+        <div class="rc-desc">Lie still. Name 5 things you can see in the dark. 4 sounds in the room. 3 things you feel against your skin. Full sensor sweep.</div>
+      </div>
+      <div class="rch-card" style="background:rgba(255,184,48,0.04);border-color:rgba(255,184,48,0.2);">
+        <span class="rc-icon">🌡️</span>
+        <div class="rc-title" style="color:var(--amber);">Body Scan</div>
+        <div class="rc-desc">Start at your toes. Squeeze tight for 3 seconds, then release. Move up — feet, legs, belly, hands, shoulders. All systems powering down.</div>
+      </div>
+      <div class="rch-card" style="background:rgba(139,100,200,0.06);border-color:rgba(139,100,200,0.2);">
+        <span class="rc-icon">🔭</span>
+        <div class="rc-title" style="color:#B39DDB;">Mission Replay</div>
+        <div class="rc-desc">Eyes closed. Replay one good thing that happened today like a space film. Let the memory play slowly. Savour the mission highlight.</div>
+      </div>
+      <div class="rch-card" style="background:rgba(0,232,160,0.03);border-color:rgba(0,232,160,0.15);">
+        <span class="rc-icon">💧</span>
+        <div class="rc-title" style="color:var(--oxygen);">Coolant Sip</div>
+        <div class="rc-desc">One small sip of water. Slow and deliberate. Feel it cool your systems. No gulping — this is precision hydration protocol.</div>
+      </div>
+      <div class="rch-card" style="background:rgba(255,184,48,0.03);border-color:rgba(255,184,48,0.15);">
+        <span class="rc-icon">🪐</span>
+        <div class="rc-title" style="color:var(--amber);">Gravity Release</div>
+        <div class="rc-desc">Imagine you are floating weightless in space. Every muscle goes soft and heavy. You are drifting. The mission is complete for today.</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;background:rgba(77,184,255,0.06);border:1px solid rgba(77,184,255,0.2);border-radius:6px;padding:14px 20px;display:flex;gap:14px;align-items:center;">
+      <span style="font-size:24px;">⏱️</span>
+      <div style="font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:rgba(255,255,255,0.55);letter-spacing:1.5px;text-transform:uppercase;">Mission Control timer: 3 minutes. When it pings — back to the shutdown sequence. Your constellation is waiting. 🌌</div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- CONSTELLATION MAP        -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-constellation">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--deep));">
+    <div class="header-tag" style="color:var(--pulse);">🌌 Zeigarnik Star Map</div>
+    <div class="header-title" style="color:var(--white);">CONSTELLATION<br><span style="color:var(--pulse);">Progress Map</span></div>
+    <div class="header-sub">Every 3 stars lights a new constellation. Map the whole galaxy to achieve orbit!</div>
+    <div class="header-icon">🌠</div>
+  </div>
+  <div class="sheet-body">
+    <div class="note"><span style="font-size:24px;">🧠</span><div class="note-text">The dark constellations are OPEN LOOPS — your brain can already see the whole map waiting to be lit. This is the Zeigarnik Effect: incomplete tasks create a compulsive drive to complete them. The empty star map IS the motivation.</div></div>
+
+    <div style="background:radial-gradient(ellipse at 50% 50%, rgba(77,184,255,0.06) 0%, var(--void) 70%);border-radius:8px;padding:24px;border:1px solid rgba(77,184,255,0.15);position:relative;overflow:hidden;" id="constMap">
+      <div style="font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(77,184,255,0.5);margin-bottom:16px;text-transform:uppercase;position:relative;z-index:2;">🌌 GALAXY MAP — DEEP SPACE MISSION SECTOR</div>
+      <div class="const-grid" style="position:relative;z-index:2;">
+        <div class="const-node lit" style="background:rgba(0,232,160,0.08);border-color:rgba(0,232,160,0.3);color:var(--oxygen);" onclick="toggleConst(this)"><span class="cn-icon">🪥</span><div class="cn-name">Life Support</div><div class="cn-pts">FREE — Activate!</div></div>
+        <div class="const-node dark" style="background:rgba(77,184,255,0.06);border-color:rgba(77,184,255,0.2);color:var(--pulse);" onclick="toggleConst(this)"><span class="cn-icon">🧴</span><div class="cn-name">Decon Station</div><div class="cn-pts">3 ⭐ stars</div></div>
+        <div class="const-node dark" style="background:rgba(255,184,48,0.06);border-color:rgba(255,184,48,0.2);color:var(--amber);" onclick="toggleConst(this)"><span class="cn-icon">🛸</span><div class="cn-name">Capsule Prep</div><div class="cn-pts">6 ⭐ stars</div></div>
+        <div class="const-node dark" style="background:rgba(139,100,200,0.07);border-color:rgba(139,100,200,0.2);color:#B39DDB;" onclick="toggleConst(this)"><span class="cn-icon">📡</span><div class="cn-name">Comms Array</div><div class="cn-pts">9 ⭐ stars</div></div>
+        <div class="const-node dark" style="background:rgba(0,232,160,0.05);border-color:rgba(0,232,160,0.15);color:var(--oxygen);" onclick="toggleConst(this)"><span class="cn-icon">🌙</span><div class="cn-name">Sleep Pod</div><div class="cn-pts">12 ⭐ stars</div></div>
+        <div class="const-node dark" style="background:rgba(77,184,255,0.05);border-color:rgba(77,184,255,0.15);color:var(--pulse);" onclick="toggleConst(this)"><span class="cn-icon">📖</span><div class="cn-name">Mission Log</div><div class="cn-pts">15 ⭐ stars</div></div>
+        <div class="const-node dark" style="background:rgba(255,184,48,0.05);border-color:rgba(255,184,48,0.15);color:var(--amber);" onclick="toggleConst(this)"><span class="cn-icon">💤</span><div class="cn-name">Deep Sleep</div><div class="cn-pts">18 ⭐ stars</div></div>
+        <div class="const-node dark" style="background:rgba(255,184,48,0.07);border-color:rgba(255,184,48,0.25);color:var(--amber);" onclick="toggleConst(this)"><span class="cn-icon">🛸</span><div class="cn-name">ORBIT!</div><div class="cn-pts">21 ⭐ stars</div></div>
+      </div>
+
+      <div style="margin-top:20px;position:relative;z-index:2;">
+        <div style="display:flex;justify-content:space-between;font-family:'Orbitron',monospace;font-size:8px;color:rgba(255,255,255,0.3);font-weight:700;letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase;"><span>Launch</span><span>Orbit</span></div>
+        <div style="height:10px;background:var(--void);border-radius:5px;overflow:hidden;border:1px solid var(--steel);">
+          <div id="constBar" style="height:100%;background:linear-gradient(90deg,var(--oxygen),var(--pulse),var(--amber));border-radius:5px;width:12%;transition:width 0.4s;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;">
+      <div style="text-align:center;padding:12px;border:1px solid rgba(0,232,160,0.2);border-radius:6px;background:rgba(0,232,160,0.04);">
+        <div style="font-size:20px;margin-bottom:4px;">🪥</div>
+        <div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--oxygen);text-transform:uppercase;letter-spacing:1px;">Activated</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:2px;">Mission complete!</div>
+      </div>
+      <div style="text-align:center;padding:12px;border:1px dashed var(--steel);border-radius:6px;">
+        <div style="font-size:20px;margin-bottom:4px;filter:grayscale(1);opacity:0.3;">🌙</div>
+        <div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--mist);text-transform:uppercase;letter-spacing:1px;">Dark</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:2px;">Collect stars to light</div>
+      </div>
+      <div style="text-align:center;padding:12px;border:1px solid rgba(77,184,255,0.2);border-radius:6px;background:rgba(77,184,255,0.04);">
+        <div style="font-size:20px;margin-bottom:4px;">🛸</div>
+        <div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--pulse);text-transform:uppercase;letter-spacing:1px;">Lit!</div>
+        <div style="font-size:10px;font-weight:600;color:var(--mist);margin-top:2px;">Constellation mapped!</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- CREW RANKS               -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-ranks">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--hull));">
+    <div class="header-tag" style="color:var(--amber);">🏅 Astronaut Clearance Levels</div>
+    <div class="header-title" style="color:var(--white);">CREW RANKS<br><span style="color:var(--amber);">Clearance System</span></div>
+    <div class="header-sub">Earn rank through consistency — not perfection. Every mission counts.</div>
+    <div class="header-icon">👨‍🚀</div>
+  </div>
+  <div class="sheet-body">
+    <div style="display:flex;flex-direction:column;">
+      <div class="rank-row" style="background:rgba(0,232,160,0.05);border-color:rgba(0,232,160,0.2);">
+        <span class="rk-icon">⭐</span>
+        <div><div class="rk-level">Rank 1</div><div class="rk-name" style="color:var(--oxygen);">Cadet Astronaut</div><div class="rk-desc">Learning the shutdown sequence — first missions</div></div>
+        <div class="rk-req" style="color:var(--oxygen);">Start Here<br>FREE 🎁</div>
+      </div>
+      <div class="rank-conn"></div>
+      <div class="rank-row" style="background:rgba(77,184,255,0.04);border-color:rgba(77,184,255,0.18);">
+        <span class="rk-icon">🚀</span>
+        <div><div class="rk-level">Rank 2</div><div class="rk-name" style="color:var(--pulse);">Junior Astronaut</div><div class="rk-desc">Completing sleep protocol with mission support</div></div>
+        <div class="rk-req" style="color:var(--pulse);">5 Nights<br>Complete</div>
+      </div>
+      <div class="rank-conn"></div>
+      <div class="rank-row" style="background:rgba(255,184,48,0.04);border-color:rgba(255,184,48,0.18);">
+        <span class="rk-icon">🛸</span>
+        <div><div class="rk-level">Rank 3</div><div class="rk-name" style="color:var(--amber);">Flight Commander</div><div class="rk-desc">Using recharge protocols alone — independent missions</div></div>
+        <div class="rk-req" style="color:var(--amber);">10 Nights<br>+ 2 Full Orbits</div>
+      </div>
+      <div class="rank-conn"></div>
+      <div class="rank-row" style="background:rgba(139,100,200,0.06);border-color:rgba(139,100,200,0.22);">
+        <span class="rk-icon">🔭</span>
+        <div><div class="rk-level">Rank 4</div><div class="rk-name" style="color:#B39DDB;">Mission Specialist</div><div class="rk-desc">Running own sequence — customising the mission plan</div></div>
+        <div class="rk-req" style="color:#B39DDB;">20 Nights<br>+ Consistency</div>
+      </div>
+      <div class="rank-conn"></div>
+      <div class="rank-row" style="background:rgba(255,184,48,0.06);border-color:rgba(255,184,48,0.28);">
+        <span class="rk-icon">👑</span>
+        <div><div class="rk-level">Rank 5 — Legend</div><div class="rk-name" style="color:var(--amber);">Mission Commander</div><div class="rk-desc">The whole shutdown runs on autopilot — galactic status</div></div>
+        <div class="rk-req" style="color:var(--amber);">30 Nights<br>Mastery 🏆</div>
+      </div>
+    </div>
+    <div style="margin-top:18px;background:rgba(255,184,48,0.05);border:1px solid rgba(255,184,48,0.18);border-radius:6px;padding:12px 18px;font-family:'Orbitron',monospace;font-size:9px;font-weight:700;color:rgba(255,255,255,0.35);text-align:center;letter-spacing:2px;text-transform:uppercase;">
+      ⭐ Ranks earned for: showing up · asking for help · recharge protocols · trying again · completing even one step
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- COMMS GUIDE (Scripts)    -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-comms">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--hull));">
+    <div class="header-tag" style="color:var(--pulse);">📡 Mission Control Language Guide</div>
+    <div class="header-title" style="color:var(--white);">COMMS<br><span style="color:var(--pulse);">Script Guide</span></div>
+    <div class="header-sub">You are Mission Control — your calm is the signal everything else locks onto</div>
+    <div class="header-icon">📢</div>
+  </div>
+  <div class="sheet-body">
+    <div class="note"><span style="font-size:24px;">🧠</span><div class="note-text">When Mission Control stays calm, the astronaut's mirror neurons lock onto that signal. The space framing removes the personal charge from bedtime resistance — the mission becomes something to complete, not a battle to win.</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="scr-row">
+        <div class="scr-box" style="background:rgba(255,82,102,0.06);border-color:rgba(255,82,102,0.25);"><div class="scr-tag" style="color:var(--alert);">❌ INSTEAD OF...</div><div class="scr-text" style="color:rgba(255,255,255,0.6);">"It's bedtime — go now!"</div></div>
+        <div class="scr-arrow">→</div>
+        <div class="scr-box" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);"><div class="scr-tag" style="color:var(--oxygen);">✅ MISSION CONTROL SAYS...</div><div class="scr-text" style="color:rgba(255,255,255,0.7);">"Astronaut — T-minus 60 minutes. Initiating shutdown. Step S-01 is Life Support Check. Proceed to bathroom."</div></div>
+      </div>
+      <div class="scr-row">
+        <div class="scr-box" style="background:rgba(255,82,102,0.06);border-color:rgba(255,82,102,0.25);"><div class="scr-tag" style="color:var(--alert);">❌ INSTEAD OF...</div><div class="scr-text" style="color:rgba(255,255,255,0.6);">"Why aren't you in bed yet?!"</div></div>
+        <div class="scr-arrow">→</div>
+        <div class="scr-box" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);"><div class="scr-tag" style="color:var(--oxygen);">✅ MISSION CONTROL SAYS...</div><div class="scr-text" style="color:rgba(255,255,255,0.7);">"One more step lights the next constellation. How close is Capsule Prep to complete?"</div></div>
+      </div>
+      <div class="scr-row">
+        <div class="scr-box" style="background:rgba(255,82,102,0.06);border-color:rgba(255,82,102,0.25);"><div class="scr-tag" style="color:var(--alert);">❌ INSTEAD OF...</div><div class="scr-text" style="color:rgba(255,255,255,0.6);">"Stop being difficult — it's just brushing teeth!"</div></div>
+        <div class="scr-arrow">→</div>
+        <div class="scr-box" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);"><div class="scr-tag" style="color:var(--oxygen);">✅ MISSION CONTROL SAYS...</div><div class="scr-text" style="color:rgba(255,255,255,0.7);">"Recharge bay — pick any protocol card. 3 minutes to decompress then back to mission."</div></div>
+      </div>
+      <div class="scr-row">
+        <div class="scr-box" style="background:rgba(255,82,102,0.06);border-color:rgba(255,82,102,0.25);"><div class="scr-tag" style="color:var(--alert);">❌ INSTEAD OF...</div><div class="scr-text" style="color:rgba(255,255,255,0.6);">"If you don't go to sleep NOW..."</div></div>
+        <div class="scr-arrow">→</div>
+        <div class="scr-box" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);"><div class="scr-tag" style="color:var(--oxygen);">✅ MISSION CONTROL SAYS...</div><div class="scr-text" style="color:rgba(255,255,255,0.7);">"Let's dock together — just get into the sleep pod. Mission Control is right here. You've got this."</div></div>
+      </div>
+      <div class="scr-row">
+        <div class="scr-box" style="background:rgba(255,82,102,0.06);border-color:rgba(255,82,102,0.25);"><div class="scr-tag" style="color:var(--alert);">❌ INSTEAD OF...</div><div class="scr-text" style="color:rgba(255,255,255,0.6);">"Screens OFF — I said NOW!"</div></div>
+        <div class="scr-arrow">→</div>
+        <div class="scr-box" style="background:rgba(0,232,160,0.04);border-color:rgba(0,232,160,0.2);"><div class="scr-tag" style="color:var(--oxygen);">✅ MISSION CONTROL SAYS...</div><div class="scr-text" style="color:rgba(255,255,255,0.7);">"Comms blackout is your next star. Power down and log another point on the constellation map."</div></div>
+      </div>
+    </div>
+    <div style="margin-top:18px;background:rgba(77,184,255,0.06);border:1px solid rgba(77,184,255,0.2);border-radius:6px;padding:16px 20px;text-align:center;">
+      <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--pulse);text-transform:uppercase;margin-bottom:8px;">📡 Mission Control Core Signal</div>
+      <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.45);font-style:italic;line-height:1.75;">"A calm Mission Control creates a confident astronaut. Your signal is the gravity everything else orbits around."</div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- MISSION LOG (Weekly)     -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-weekly">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--panel));">
+    <div class="header-tag" style="color:var(--amber);">📅 Weekly Mission Journal</div>
+    <div class="header-title" style="color:var(--white);">MISSION<br><span style="color:var(--amber);">Log</span></div>
+    <div class="header-sub">Track your 5-night mission week — celebrate every step logged</div>
+    <div class="header-icon">📊</div>
+  </div>
+  <div class="sheet-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;">
+      <div><div class="fl">Mission Week Of</div><div class="fv"></div></div>
+      <div><div class="fl">Astronaut Name</div><div class="fv"></div></div>
+      <div><div class="fl">Current Rank</div><div class="fv"></div></div>
+    </div>
+    <div class="wk-grid">
+      <div class="wk-col"><div class="wk-head">MON</div><div class="wk-body"><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Life Sup.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Decon.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Capsule</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Comms</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Sleep Pod</div></div></div><div class="wk-stars">⭐___</div></div>
+      <div class="wk-col"><div class="wk-head">TUE</div><div class="wk-body"><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Life Sup.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Decon.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Capsule</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Comms</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Sleep Pod</div></div></div><div class="wk-stars">⭐___</div></div>
+      <div class="wk-col"><div class="wk-head">WED</div><div class="wk-body"><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Life Sup.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Decon.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Capsule</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Comms</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Sleep Pod</div></div></div><div class="wk-stars">⭐___</div></div>
+      <div class="wk-col"><div class="wk-head">THU</div><div class="wk-body"><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Life Sup.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Decon.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Capsule</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Comms</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Sleep Pod</div></div></div><div class="wk-stars">⭐___</div></div>
+      <div class="wk-col"><div class="wk-head">FRI</div><div class="wk-body"><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Life Sup.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Decon.</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Capsule</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Comms</div></div><div class="wk-slot"><div class="wk-cb"></div><div class="wk-sub">Sleep Pod</div></div></div><div class="wk-stars">⭐___</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px;">
+      <div style="border:1px solid var(--steel);border-radius:6px;padding:14px;"><div class="fl" style="margin-bottom:8px;">📋 Mission Highlights</div><div style="border-bottom:1px dashed var(--steel);height:24px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed var(--steel);height:24px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed var(--steel);height:24px;"></div></div>
+      <div style="border:1px solid var(--steel);border-radius:6px;padding:14px;"><div class="fl" style="margin-bottom:8px;">⚡ Recharge Protocols Used</div><div style="border-bottom:1px dashed var(--steel);height:24px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed var(--steel);height:24px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed var(--steel);height:24px;"></div></div>
+      <div style="border:1px solid rgba(255,184,48,0.3);border-radius:6px;padding:14px;background:rgba(255,184,48,0.04);">
+        <div style="font-family:'Orbitron',monospace;font-size:8px;font-weight:700;letter-spacing:2px;color:var(--amber);text-transform:uppercase;margin-bottom:8px;">⭐ Stars This Week</div>
+        <div style="font-family:'Orbitron',monospace;font-size:44px;font-weight:900;color:var(--amber);text-align:center;margin-top:8px;letter-spacing:4px;">___</div>
+        <div style="text-align:center;font-family:'Orbitron',monospace;font-size:8px;font-weight:700;color:var(--mist);letter-spacing:2px;text-transform:uppercase;">THIS WEEK</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- MISSION PATCHES (Certs) -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-cert">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--hull));">
+    <div class="header-tag" style="color:var(--amber);">🏆 Mission Achievement Awards</div>
+    <div class="header-title" style="color:var(--white);">MISSION<br><span style="color:var(--amber);">Patches</span></div>
+    <div class="header-sub">Print, sign, and present — every mission patch is earned, not given</div>
+    <div class="header-icon">🎖️</div>
+  </div>
+  <div class="sheet-body">
+    <div class="cert">
+      <div class="cert-corner" style="top:16px;left:18px;font-size:14px;">⭐⭐⭐</div>
+      <div class="cert-corner" style="top:16px;right:18px;font-size:14px;">⭐⭐⭐</div>
+      <div class="cert-corner" style="bottom:16px;left:18px;font-size:14px;">🛸 🌌</div>
+      <div class="cert-corner" style="bottom:16px;right:18px;font-size:14px;">🌌 🛸</div>
+      <div class="cert-badge-icon">🏆</div>
+      <div class="cert-label">Deep Space™ · Astronaut Sleep Protocol</div>
+      <div class="cert-title">ORBIT ACHIEVED</div>
+      <div class="cert-sub">This mission patch is awarded to Astronaut</div>
+      <div class="cert-name-line"></div>
+      <div class="cert-name-label">Astronaut Name</div>
+      <div style="font-size:13px;font-weight:600;color:var(--star);font-style:italic;margin-bottom:18px;line-height:1.7;">"For completing the full shutdown sequence with courage, consistency,<br>and the determination of a true Mission Commander"</div>
+      <div style="font-size:22px;margin-bottom:16px;letter-spacing:4px;">⭐ 🛸 🌌 🌙 🏆</div>
+      <div class="cert-footer">
+        <div><div class="cert-sig-line"></div><div class="cert-sig-label">Mission Control (Parent)</div></div>
+        <div style="font-size:42px;align-self:center;">🛸</div>
+        <div><div class="cert-sig-line"></div><div class="cert-sig-label">Mission Date</div></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+      <div style="border:1px solid rgba(0,232,160,0.25);border-radius:6px;padding:16px;text-align:center;background:rgba(0,232,160,0.04);">
+        <div style="font-size:28px;margin-bottom:6px;">🔄</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--oxygen);text-transform:uppercase;">Resilience Badge</div>
+        <div style="font-size:11px;color:var(--mist);margin-top:6px;font-weight:600;line-height:1.5;">Entered the recharge bay and returned to complete the mission!</div>
+      </div>
+      <div style="border:1px solid rgba(77,184,255,0.25);border-radius:6px;padding:16px;text-align:center;background:rgba(77,184,255,0.04);">
+        <div style="font-size:28px;margin-bottom:6px;">📅</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--pulse);text-transform:uppercase;">5-Night Mission</div>
+        <div style="font-size:11px;color:var(--mist);margin-top:6px;font-weight:600;line-height:1.5;">Completed shutdown sequence 5 nights in a row!</div>
+      </div>
+      <div style="border:1px solid rgba(255,184,48,0.3);border-radius:6px;padding:16px;text-align:center;background:rgba(255,184,48,0.04);">
+        <div style="font-size:28px;margin-bottom:6px;">🌌</div>
+        <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase;">Full Galaxy Map</div>
+        <div style="font-size:11px;color:var(--mist);margin-top:6px;font-weight:600;line-height:1.5;">All 21 stars logged — constellation complete! 🛸</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<!-- ======================== -->
+<!-- FLIGHT BRIEF             -->
+<!-- ======================== -->
+<div class="page-wrap" id="page-brief">
+<div class="sheet">
+  <div class="sheet-header" style="background:linear-gradient(135deg,var(--void),var(--hull));">
+    <div class="header-tag" style="color:var(--amber);">📖 Mission Control Classified</div>
+    <div class="header-title" style="color:var(--white);">FLIGHT<br><span style="color:var(--amber);">Brief</span></div>
+    <div class="header-sub">Everything you need to run Deep Space™ in under 10 minutes</div>
+    <div class="header-icon">🧰</div>
+  </div>
+  <div class="sheet-body">
+    <div style="background:rgba(0,232,160,0.04);border:1px solid rgba(0,232,160,0.18);border-radius:6px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--oxygen);text-transform:uppercase;margin-bottom:10px;">🛸 The Mission Brief</div>
+      <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.65);line-height:1.8;">The bedroom is a sleep capsule docked to a deep space station. The child is the astronaut. Each bedtime task is a step in the shutdown sequence. Every step earns a star. Every 3 stars lights a new constellation. Light all 8 constellations and orbit is achieved.<br><br>You are <strong style="color:var(--white);">Mission Control</strong> — calm, steady, and always one sequence step ahead.</div>
+    </div>
+    <div style="background:rgba(255,184,48,0.04);border:1px solid rgba(255,184,48,0.18);border-radius:6px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--amber);text-transform:uppercase;margin-bottom:10px;">⚡ Launch Sequence (5 Minutes)</div>
+      <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.65);line-height:1.85;">
+        <strong style="color:var(--white);">Step 1:</strong> Print the Crew Pass together — choose astronaut speciality.<br>
+        <strong style="color:var(--white);">Step 2:</strong> Open the Constellation Map — show the 8 dark constellations waiting to be lit.<br>
+        <strong style="color:var(--white);">Step 3:</strong> Credit the 2 FREE stars immediately for arriving at Mission Control.<br>
+        <strong style="color:var(--white);">Step 4:</strong> Issue Step S-01 only — not all six at once.<br>
+        <strong style="color:var(--white);">Step 5:</strong> Run the first protocol alongside them.
+      </div>
+      <div style="background:rgba(255,184,48,0.07);border:1px solid rgba(255,184,48,0.18);border-radius:5px;padding:12px 16px;margin-top:12px;">
+        <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,0.45);font-style:italic;line-height:1.6;">💡 "Never say 'bedtime.' Say 'Astronaut — T-minus 60. Initiating shutdown. Step S-01 is Life Support. Proceed to bathroom.' The mission framing removes the resistance from the transition completely."</div>
+      </div>
+    </div>
+    <div style="background:rgba(77,184,255,0.04);border:1px solid rgba(77,184,255,0.15);border-radius:6px;padding:18px 20px;margin-bottom:16px;">
+      <div style="font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--pulse);text-transform:uppercase;margin-bottom:14px;">🧠 Science Brief</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:rgba(0,232,160,0.04);border:1px solid rgba(0,232,160,0.15);border-radius:5px;padding:12px;"><div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--oxygen);text-transform:uppercase;margin-bottom:6px;">⭐ Dopamine Orbit</div><div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);">Each star is a micro-win releasing dopamine. The brain starts chasing the next star — building calm momentum toward sleep.</div></div>
+        <div style="background:rgba(77,184,255,0.04);border:1px solid rgba(77,184,255,0.15);border-radius:5px;padding:12px;"><div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--pulse);text-transform:uppercase;margin-bottom:6px;">👻 Zeigarnik Effect</div><div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);">Dark constellations create open loops the brain compulsively wants to close. Completion is its own reward — no nagging needed.</div></div>
+        <div style="background:rgba(255,184,48,0.04);border:1px solid rgba(255,184,48,0.15);border-radius:5px;padding:12px;"><div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--amber);text-transform:uppercase;margin-bottom:6px;">🎁 Initial Endowment</div><div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);">2 free stars on Night 1 removes the hardest barrier: starting. The astronaut already feels like they're in orbit.</div></div>
+        <div style="background:rgba(139,100,200,0.06);border:1px solid rgba(139,100,200,0.18);border-radius:5px;padding:12px;"><div style="font-family:'Orbitron',monospace;font-size:11px;font-weight:700;letter-spacing:1.5px;color:#B39DDB;text-transform:uppercase;margin-bottom:6px;">🪞 Mirror Neurons</div><div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);">Calm Mission Control = calm Astronaut. The space framing removes the personal charge — bedtime becomes a mission, not a battle.</div></div>
+      </div>
+    </div>
+    <div style="background:rgba(255,184,48,0.05);border:1px solid rgba(255,184,48,0.2);border-radius:6px;padding:20px 24px;text-align:center;">
+      <div style="font-family:'Orbitron',monospace;font-size:14px;font-weight:900;letter-spacing:4px;color:var(--amber);text-transform:uppercase;margin-bottom:10px;">🛸 The Core Transmission</div>
+      <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);line-height:1.8;font-style:italic;">"Traditional bedtime charts demand compliance through threats, which creates nightly meltdowns. Deep Space™ turns your child's bedtime into a mission they genuinely want to complete — because every step gets them one constellation closer to orbit."<br><br>Built by a neurodivergent founder — for families who live it every night.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page-wrap').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  let stepsDone = 0;
+  function toggleStep(el) {
+    const was = el.classList.contains('complete');
+    el.classList.toggle('complete');
+    const cb = el.querySelector('.ms-check');
+    cb.textContent = el.classList.contains('complete') ? '✓' : '';
+    stepsDone += was ? -1 : 1;
+    stepsDone = Math.max(0, stepsDone);
+    const bar = document.getElementById('powerBar');
+    const lbl = document.getElementById('powerLabel');
+    if (bar) bar.style.width = Math.round((stepsDone / 6) * 100) + '%';
+    if (lbl) lbl.textContent = Math.round((stepsDone / 6) * 100) + '% / 100%';
+  }
+
+  function cycleSys(el) {
+    const sts = el.querySelector('.sys-status');
+    const arr = ['◉ STANDBY', '▶ ACTIVE', '✓ COMPLETE'];
+    const cls = ['var(--mist)', 'var(--oxygen)', 'var(--amber)'];
+    const cur = arr.indexOf(sts.textContent.trim());
+    const nxt = (cur + 1) % arr.length;
+    sts.textContent = arr[nxt];
+    sts.style.color = cls[nxt];
+  }
+
+  function toggleConst(el) {
+    el.classList.toggle('dark');
+    el.classList.toggle('lit');
+    const total = document.querySelectorAll('#constMap .const-node').length;
+    const lit = document.querySelectorAll('#constMap .const-node.lit').length;
+    const bar = document.getElementById('constBar');
+    if (bar) bar.style.width = Math.round((lit / total) * 100) + '%';
+  }
+
+  // Star token grid
+  const sg = document.getElementById('starGrid');
+  if (sg) {
+    const labels = ['Life Sup','Decon','Capsule','Comms','Sleep Pod','Mission Log'];
+    const icons = ['🪥','🧴','🛸','📡','🌙','📖'];
+    for (let i = 0; i < 24; i++) {
+      const t = document.createElement('div');
+      t.className = 'star-token';
+      t.innerHTML = `<div class="st-icon">${icons[i % icons.length]}</div><div class="st-label">${labels[i % labels.length]}</div>`;
+      t.onclick = function() { this.classList.toggle('lit'); }
+      sg.appendChild(t);
+    }
+  }
+</script>
+</body>
+</html>
